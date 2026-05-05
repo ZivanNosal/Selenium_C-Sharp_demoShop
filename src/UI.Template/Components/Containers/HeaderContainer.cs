@@ -14,9 +14,10 @@ public class HeaderContainer : BaseComponent
 {
     private readonly Simple OpenBasketButton = new(By.XPath("//*[@class='cart-widget']"));
     private readonly Simple BasketCount = new(By.XPath("//*[@class='cart-count']"));
-    private readonly Simple BasketContainer = new(By.XPath("//div[@class='cart-view']"));
+    private readonly Simple BasketContainer = new(By.XPath("//div[@class='cart-panel']"));
     private readonly Button ClearBasketButton = new(By.XPath("//button[@class='clear-cart']"));
     private readonly Button CloseBasketButton = new(By.XPath("//button[@class='close-cart']"));
+    private readonly Button CheckoutButton = new(By.XPath("//button[@class='checkout-button']"));
     private readonly Simple Title = new(By.XPath("//h1[@class='shop-title']"));
 
     /// <summary>
@@ -32,11 +33,9 @@ public class HeaderContainer : BaseComponent
     }
 
     /// <summary>
-    /// Clears all items from the basket.
+    /// Gets the current basket count.
     /// </summary>
-    /// <returns>
-    /// The current basket count.
-    /// </returns>
+    /// <returns>The current basket count or zero if the count is not visible.</returns>
     public int GetBasketCount()
     {
         if (BasketCount.IsNotDisplayed())
@@ -44,9 +43,8 @@ public class HeaderContainer : BaseComponent
             return 0;
         }
 
-        return int.TryParse(BasketCount.GetText(), out int count) ?
-                            count :
-                            throw new InvalidOperationException("Failed to parse basket count.");
+        string basketText = BasketCount.GetText();
+        return int.TryParse(basketText, out int count) ? count : 0;
     }
 
     /// <summary>
@@ -59,6 +57,20 @@ public class HeaderContainer : BaseComponent
             CloseBasketButton.Click();
             BasketContainer.WaitForNotDisplayed();
         }
+    }
+
+    /// <summary>
+    /// Navigates to checkout from the shopping cart.
+    /// </summary>
+    /// <returns>The checkout page.</returns>
+    public CheckoutPage GoToCheckout()
+    {
+        OpenBasketContainer();
+        CheckoutButton.ScrollToAndClick();
+
+        CheckoutPage checkoutPage = new();
+        checkoutPage.WaitForReady();
+        return checkoutPage;
     }
 
     /// <summary>

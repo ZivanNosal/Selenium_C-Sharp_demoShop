@@ -21,4 +21,23 @@ public static class TestData
         ProductCategory = "Accessories",
         ProductName = "Gaming Keyboard RGB"
     };
+
+    public static TestProduct CheckoutTestProduct { get; } = new TestProduct
+    {
+        ProductCategory = "Cameras",
+        ProductName = "DSLR Camera X200",
+        ProductUrl = "/product/10"
+    };
+
+    public static CheckoutCustomer CheckoutTestCustomer { get; } = new CheckoutCustomer
+    {
+        FirstName = "John",
+        LastName = "Doe",
+        Street = "x",
+        City = "Os",
+        ZipCode = "70800",
+        DateOfBirth = "2000-01-01",
+        Email = "test@test.cz",
+        PhoneNumber = "777777777"
+    };
 }

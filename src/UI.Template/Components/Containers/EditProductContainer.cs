@@ -58,9 +58,19 @@ public class EditProductContainer(By locator) : BaseComponent(locator)
     /// <summary>
     /// Selects image from the dropdown.
     /// </summary>
+    /// <param name="imageName">The image name to select.</param>
     public void SelectImage(string imageName)
     {
         Image.SelectByText(imageName);
+    }
+
+    /// <summary>
+    /// Selects an image option by its index in the dropdown.
+    /// </summary>
+    /// <param name="index">The index of the option to select.</param>
+    public void SelectImageByIndex(int index)
+    {
+        Image.SelectByIndex(index);
     }
 
     /// <summary>

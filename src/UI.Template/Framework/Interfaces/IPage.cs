@@ -46,7 +46,7 @@ public interface IPage : IBase, IReady
     T Back<T>() where T : IPage
     {
         Back();
-        T page = (T)(Activator.CreateInstance(typeof(T)) ?? throw new InvalidOperationException($"Could not create an instance of type {typeof(T).FullName}."));
+        T page = Activator.CreateInstance<T>() ?? throw new InvalidOperationException($"Could not create an instance of type {typeof(T).FullName}.");
         return page;
     }
 }

@@ -23,7 +23,19 @@ public class DropDownList : BaseComponent
     public void SelectFirst()
     {
         SelectElement selectElement = new(Element);
-        selectElement.SelectByIndex(0);
+        List<IWebElement> enabledOptions = GetEnabledOptions(selectElement);
+        if (enabledOptions.Count == 0)
+        {
+            throw new InvalidOperationException("No enabled options are available for selection.");
+        }
+
+        string? value = enabledOptions[0].GetAttribute("value");
+        if (value is null)
+        {
+            throw new InvalidOperationException("The first enabled option does not contain a value attribute.");
+        }
+
+        selectElement.SelectByValue(value);
     }
 
     /// <summary>
@@ -32,7 +44,19 @@ public class DropDownList : BaseComponent
     public void SelectByIndex(int index)
     {
         SelectElement selectElement = new(Element);
-        selectElement.SelectByIndex(index);
+        List<IWebElement> enabledOptions = GetEnabledOptions(selectElement);
+        if (index < 0 || index >= enabledOptions.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index, "Index is out of range of enabled options.");
+        }
+
+        string? value = enabledOptions[index].GetAttribute("value");
+        if (value is null)
+        {
+            throw new InvalidOperationException($"The option at index {index} does not contain a value attribute.");
+        }
+
+        selectElement.SelectByValue(value);
     }
 
     /// <summary>
@@ -41,7 +65,19 @@ public class DropDownList : BaseComponent
     public void SelectLast()
     {
         SelectElement selectElement = new(Element);
-        selectElement.SelectByIndex(selectElement.Options.Count - 1);
+        List<IWebElement> enabledOptions = GetEnabledOptions(selectElement);
+        if (enabledOptions.Count == 0)
+        {
+            throw new InvalidOperationException("No enabled options are available for selection.");
+        }
+
+        string? value = enabledOptions[^1].GetAttribute("value");
+        if (value is null)
+        {
+            throw new InvalidOperationException("The last enabled option does not contain a value attribute.");
+        }
+
+        selectElement.SelectByValue(value);
     }
 
     /// <summary>
@@ -51,15 +87,27 @@ public class DropDownList : BaseComponent
     public bool SelectNext()
     {
         SelectElement selectElement = new(Element);
-        int currentPosition = selectElement.Options.IndexOf(selectElement.SelectedOption);
+        IList<IWebElement> options = selectElement.Options;
+        int currentPosition = options.IndexOf(selectElement.SelectedOption);
         int nextPosition = currentPosition + 1;
-        if (nextPosition >= selectElement.Options.Count)
+        while (nextPosition < options.Count)
         {
-            Logger.LogWarning("Selected value is out of range.");
-            return false;
+            if (options[nextPosition].Enabled)
+            {
+                selectElement.SelectByIndex(nextPosition);
+                return true;
+            }
+
+            nextPosition++;
         }
-        selectElement.SelectByIndex(nextPosition);
-        return true;
+
+        Logger.LogWarning("Selected value is out of range.");
+        return false;
+    }
+
+    private static List<IWebElement> GetEnabledOptions(SelectElement selectElement)
+    {
+        return selectElement.Options.Where(option => option.Enabled).ToList();
     }
 
     /// <summary>
